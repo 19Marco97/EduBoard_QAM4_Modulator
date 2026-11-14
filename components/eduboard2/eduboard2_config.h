@@ -49,14 +49,14 @@
 
 
 /*DAC Output Config*/
-// #define CONFIG_ENABLE_DAC    // conflicts with GPIOX0/GPIOX1 when JP14/JP15 are used
+#define CONFIG_ENABLE_DAC    // conflicts with GPIOX0/GPIOX1 when JP14/JP15 are used
 #ifdef CONFIG_ENABLE_DAC
-    // #define CONFIG_DAC_STREAMING
+    #define CONFIG_DAC_STREAMING
     #ifdef CONFIG_DAC_STREAMING
-        #define CONFIG_DAC_STREAMING_BUFFERSIZE 256
+        #define CONFIG_DAC_STREAMING_BUFFERSIZE 64      // QAM4: 1 Traegerperiode = 64 Samples
         // #define DAC_STREAM_SAMPLERATE    50
-        #define DAC_STREAM_SAMPLERATE    60
-        // #define DAC_STREAM_SAMPLERATE    100
+        // #define DAC_STREAM_SAMPLERATE    60
+        #define DAC_STREAM_SAMPLERATE    100            // QAM4: 10 kHz -> Traeger 156.25 Hz
         // #define DAC_STREAM_SAMPLERATE    120
         // #define DAC_STREAM_SAMPLERATE    200
         // #define DAC_STREAM_SAMPLERATE    240
@@ -65,7 +65,7 @@
 #endif
 
 /*LCD Config*/
-#define CONFIG_ENABLE_LCD
+// #define CONFIG_ENABLE_LCD    // aus: DAC-Streaming muss das einzige Geraet am SPI-Bus sein
 #ifdef CONFIG_ENABLE_LCD
     // #define CONFIG_LCD_ST7789
     #define CONFIG_LCD_ILI9488
