@@ -107,7 +107,7 @@ void eduboard2_initTask(void* param) {
     #endif
 
     #ifdef CONFIG_ENABLE_SENSOR_TMP112
-    eduboard_init_tmp112();
+    eduboard_init_tmp112(0.0625);
     #endif
     #ifdef CONFIG_ENABLE_SENSOR_STK8321
     eduboard_init_stk8321();

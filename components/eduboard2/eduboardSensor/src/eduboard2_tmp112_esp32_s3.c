@@ -25,7 +25,9 @@
 #define TMP112_SHIFT1 (16 - TMP112_RESOLUTION)
 #define TMP112_SHIFT2 (TMP112_RESOLUTION - 8)
 
-static float temp_val_local;
+static float temp_val_local; //local calculated temperature
+static float g_temp_calib;
+static uint16_t temp_raw = 0;
 
 static esp_err_t read_register16(uint8_t reg, uint16_t *r)
 {
@@ -40,7 +42,7 @@ inline static esp_err_t write_register16(uint8_t reg, uint16_t data)
 static int get_temp()
 {
 	esp_err_t err;
-	uint16_t temp_raw = 0;
+	
 	err = read_register16(TMP112_REG_TEMP, &temp_raw);
 	temp_raw = ((temp_raw << 8) | (temp_raw >> 8))>>4;
 	// ESP_LOGI(TAG, "Temp read: %4x", temp_raw);
@@ -48,12 +50,12 @@ static int get_temp()
 		return err;
 	if((temp_raw & 0x0800) == 0x0000) {
 		//Positive Number:
-		temp_val_local = (0.0625 * temp_raw);
+		temp_val_local = (g_temp_calib * temp_raw);
 	} else {
 		// ESP_LOGI(TAG, "1: %4X", temp_raw);
 		temp_raw = ((~temp_raw)+1)&0x0FFF;
 		// ESP_LOGI(TAG, "2: %4X", temp_raw);
-		temp_val_local = -(0.0625 * temp_raw);
+		temp_val_local = -(g_temp_calib * temp_raw);
 		// ESP_LOGI(TAG, "3: %f", temp_val_local);
 
 	}
@@ -65,8 +67,18 @@ float tmp112_get_value(void)
 	return temp_val_local;
 }
 
-void eduboard_init_tmp112(void)
+
+bool tmp112_get_raw_value(uint16_t*raw, float*value)
 {
+	int status = get_temp();
+	*raw = temp_raw;
+	*value = temp_val_local;
+	return status == ESP_OK; 
+}
+
+void eduboard_init_tmp112(float param)
+{
+	g_temp_calib = param;
 	gpi2c_init(GPIO_I2C_SDA, GPIO_I2C_SCL, 400000);
     uint16_t tmp;
     read_register16(TMP112_REG_CONF, &tmp);

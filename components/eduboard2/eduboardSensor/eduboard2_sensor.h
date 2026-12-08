@@ -12,5 +12,6 @@ void eduboard_init_stk8321(void);
 
 #ifdef CONFIG_ENABLE_SENSOR_TMP112
 float tmp112_get_value(void);
-void  eduboard_init_tmp112(void);
+bool tmp112_get_raw_value(uint16_t*raw, float*value);
+void  eduboard_init_tmp112(float param);
 #endif
